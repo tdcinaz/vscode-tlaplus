@@ -5,6 +5,7 @@ import {
     buildTlcOptions,
     buildPlusCalOptions,
     buildTexOptions,
+    texStyleFileArg,
     splitArguments,
     extractFingerprintFromTrace
 } from '../../src/tla2tools';
@@ -36,6 +37,23 @@ suite('TLA+ Tools Test Suite', () => {
         const opts = buildTexOptions('/path/to/module.tla', false, 0.85, false, false);
         assert.deepEqual(opts, ['module.tla']);
         assert.ok(!opts.includes('-latexCommand'));
+    });
+
+    test('Adds style template to TEX options when configured', async () => {
+        assert.deepEqual(
+            buildTexOptions('/path/to/module.tla', false, 0.85, false, false, undefined, '../styles/house.sty'),
+            ['-style', '../styles/house.sty', 'module.tla']
+        );
+    });
+
+    test('Makes the style template path relative to the spec with forward slashes', async () => {
+        const root = path.resolve('/ws');
+        const spec = path.join(root, 'specs', 'module.tla');
+        assert.strictEqual(texStyleFileArg(spec, '  ', root), undefined);
+        assert.strictEqual(texStyleFileArg(spec, 'styles/house.sty', root), '../styles/house.sty');
+        assert.strictEqual(texStyleFileArg(spec, 'house.sty'), 'house.sty');
+        assert.strictEqual(texStyleFileArg(spec, path.join(root, 'specs', 'tex', 'house.sty'), root),
+            'tex/house.sty');
     });
 
     test('Provides default TLC options', async () => {

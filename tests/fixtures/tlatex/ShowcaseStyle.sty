@@ -1,0 +1,35 @@
+% Style template for ShowcaseStyle.tla, used with "-style ShowcaseStyle.sty".
+% TLATeX reads the declarations below, so the spec itself has no @tlatex:
+% directives and stays identical to Showcase.tla.
+%
+% A -style package must define every command of tlatex.sty.  This one loads
+% the stock tlatex.sty (scripts/tlatex-dev.sh puts it on TEXINPUTS); a real
+% house style is usually a modified copy of tlatex.sty with these lines added.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ShowcaseStyle}
+\RequirePackage{amsmath}
+\RequirePackage{xcolor}
+% tlatex.sty defines its own \implies, which amsmath also defines.
+\let\implies\undefined
+\RequirePackage{tlatex}
+
+% TLATeX defines these before reading the template; defining them here too
+% keeps the template usable in other LaTeX documents.
+\providecommand{\tlatexsymbol}[2]{}
+\providecommand{\tlatexmacro}[3]{}
+\providecommand{\tlatexpreset}[1]{}
+
+% Helpers the templates call.  They can use any package loaded above.
+\definecolor{tlaop}{HTML}{0057B8}
+\newcommand{\tlaIntegral}[3]{{\color{tlaop}\int_{#2}^{#3}} #1 \, dx}
+
+\tlatexpreset{greek}
+\tlatexmacro{Integral}{3}{\tlaIntegral{#1}{#2}{#3}}
+\tlatexmacro{Sum}{3}{{\color{tlaop}\sum_{#2}^{#3}} #1}
+\tlatexmacro{Frac}{2}{%
+  {\displaystyle\frac{#1}{#2}}}
+\tlatexmacro{Sqrt}{1}{\sqrt{#1}}
+\tlatexmacro{Norm}{1}{\lVert #1 \rVert}
+
+% The comment form reads like a spec directive.
+% @tlatex: macro Abs/1 \lvert #1 \rvert

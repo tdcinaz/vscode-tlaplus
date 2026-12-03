@@ -123,7 +123,7 @@ Ant target, one JVM per test class, like the upstream `tlc2`/`tla2sany` suites.
 | `TLA2TexTestSupport` | Helpers: `resetStatics()`, `tokenize()`, `analyze()`, `latexWithoutAlignment()`, `runCli()`, `runCliWithJvmArgs()` |
 | `TokenizeSpecTest` | Token shapes the overhaul depends on (keywords vs identifiers, `WF_` split and `foo.WF_foo`, primes, parens) |
 | `CommentFormattingTest` | English prose vs TLA tokens in comments; isolation between specs |
-| `DirectivesTest` | The `@tlatex:` notation: parsing, warnings with line numbers, removal of directive lines, `-directives` file |
+| `DirectivesTest` | The `@tlatex:` notation: parsing, warnings with line numbers, removal of directive lines, `-directives` file, declarations in a `-style` template and their precedence |
 | `SymbolSubstitutionTest` | `symbol`/`preset` directives in the spec and in comments |
 | `MacroSpansTest` | `macro` directives: SANY-located arguments, nesting, definitions, and every reason an application is typeset as usual |
 | `CommandLineTest` | `-help`/`-info` return, output extension from `-latexCommand`, argument lists for external programs |
@@ -176,7 +176,10 @@ Ready-made specs for the operator-to-TeX-macro work live in
 operator-application argument capture, nested/multi-line argument boundaries,
 and the full range of operator fixities, plus copies of the first three that
 use the phase 1 `@tlatex:` directives (`*Preset.tla`, `*Directives.tla`). All
-parse cleanly with SANY. Typeset one with:
+parse cleanly with SANY. `ShowcaseStyle.tla` has no directives; its sibling
+`ShowcaseStyle.sty` style template declares the operators, and any fixture
+with a `.sty` of the same name is typeset with `-style` (the dev script puts
+the stock `tlatex.sty` on `TEXINPUTS` for it). Typeset one with:
 
 ```sh
 bash scripts/tlatex-dev.sh typeset tests/fixtures/tlatex/MacroOperators.tla

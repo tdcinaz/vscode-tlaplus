@@ -228,9 +228,18 @@ cmd_typeset() {
 
 # Run tla2tex.TLA on one spec inside its directory, with the same flags the
 # extension's 'Export module to PDF' uses (see buildTexOptions in src/tla2tools.ts).
+# A spec with a style template of the same name next to it (Foo.tla, Foo.sty)
+# is typeset with -style Foo.sty, and the stock tlatex.sty from the source tree
+# is put on TEXINPUTS so the template can \RequirePackage{tlatex}.
 typeset_one() {
     local jar="$1" dir="$2" file="$3"
-    ( cd "${dir}" && java -cp "${jar}" tla2tex.TLA -latexCommand pdflatex -nops -shade -grayLevel 0.85 "${file}" )
+    local style="${file%.tla}.sty"
+    if [[ -f "${dir}/${style}" ]]; then
+        ( cd "${dir}" && TEXINPUTS=".:${BUILD_DIR}/src/tla2tex:${TEXINPUTS:-}" \
+            java -cp "${jar}" tla2tex.TLA -latexCommand pdflatex -nops -shade -grayLevel 0.85 -style "${style}" "${file}" )
+    else
+        ( cd "${dir}" && java -cp "${jar}" tla2tex.TLA -latexCommand pdflatex -nops -shade -grayLevel 0.85 "${file}" )
+    fi
 }
 
 # tla2tex runs LaTeX in \batchmode. Since phase 1 (P1-5) the built jar exits

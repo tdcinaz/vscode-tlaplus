@@ -653,6 +653,12 @@
                     "scope": "application",
                     "description": "Causes a PlusCal algorithm (which appear in a comment) not to be shaded.  (The algorithm's comments will be shaded.)"
                 },
+                "tlaplus.pdf.styleFile": {
+                    "default": "",
+                    "type": "string",
+                    "scope": "resource",
+                    "markdownDescription": "LaTeX style template (`.sty`) passed to TLATeX with `-style`, in place of the built-in `tlatex.sty`. Besides the look of the output, the template can declare how identifiers and operator applications are typeset (`\\tlatexsymbol`, `\\tlatexmacro`, `\\tlatexpreset`, or `% @tlatex:` lines), so specs need no `@tlatex:` directives. A relative path is resolved against the workspace folder. Run `java -cp tla2tools.jar tla2tex.TLA -info` for details."
+                },
                 "tlaplus.tlaps.enabled": {
                     "type": "boolean",
                     "default": false,

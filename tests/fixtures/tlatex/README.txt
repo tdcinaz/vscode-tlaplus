@@ -40,6 +40,14 @@ INFO text, `java -cp tla2tools.jar tla2tex.TLA -info`, last section):
                                  Integral, Sum, Frac, Sqrt, Norm, Abs). Named
                                  ShowcaseDirectives since the module name must
                                  match the file name.
+  ShowcaseStyle.tla              Showcase.tla again, without directives: its
+  ShowcaseStyle.sty              style template declares the operators instead
+                                 (\tlatexmacro, \tlatexpreset and a
+                                 `% @tlatex:' line), using amsmath and a color.
+                                 A spec with a .sty of the same name next to it
+                                 is typeset with -style; scripts/tlatex-dev.sh
+                                 puts the stock tlatex.sty on TEXINPUTS so the
+                                 template can \RequirePackage{tlatex}.
 
 Copies of the first three live in test-model/tla2tex/ of the tlaplus fork, where
 GoldenLaTeXTest compares their output with reviewed golden files.

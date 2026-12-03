@@ -23,6 +23,7 @@ const CFG_TLA_PDF_NUMBER_LINES = 'tlaplus.pdf.numberLines';
 const CFG_TLA_PDF_NO_PCAL_SHADE = 'tlaplus.pdf.noPcalShade';
 const CFG_TLA_PDF_COMMENTS_SHADE = 'tlaplus.pdf.commentsShade';
 const CFG_TLA_PDF_COMMENTS_SHADE_COLOR = 'tlaplus.pdf.commentsShadeColor';
+const CFG_TLA_PDF_STYLE_FILE = 'tlaplus.pdf.styleFile';
 
 const VAR_TLC_SPEC_NAME = /\$\{specName\}/g;
 const VAR_TLC_MODEL_NAME = /\$\{modelName\}/g;
@@ -160,8 +161,13 @@ export function buildTexOptions(
     commentColor: number,
     numberLines: boolean,
     noPcalShade: boolean,
-    latexCommand?: string): string[] {
+    latexCommand?: string,
+    styleFile?: string): string[] {
     const toolArgs = [path.basename(tlaFilePath)];
+
+    if (styleFile) {
+        toolArgs.unshift('-style', styleFile);
+    }
 
     if (latexCommand) {
         toolArgs.unshift('-latexCommand', latexCommand);
@@ -184,13 +190,38 @@ export function buildTexOptions(
     return toolArgs;
 }
 
+/**
+ * The -style argument for a style template setting: a relative setting is
+ * resolved against the workspace folder (or the spec's folder), and the result
+ * is made relative to the spec's folder, where tla2tex and LaTeX run, with
+ * forward slashes because TeX cannot read backslashes in \usepackage.
+ */
+export function texStyleFileArg(
+    tlaFilePath: string,
+    styleSetting: string | undefined,
+    workspaceFolder?: string): string | undefined {
+    const setting = (styleSetting || '').trim();
+    if (setting === '') {
+        return undefined;
+    }
+    const specDir = path.dirname(tlaFilePath);
+    const absolute = path.resolve(workspaceFolder || specDir, setting);
+    return path.relative(specDir, absolute).split(path.sep).join('/');
+}
+
 export async function runTex(tlaFilePath: string, latexCommand?: string): Promise<ToolProcessInfo> {
     const shadeComments = vscode.workspace.getConfiguration().get<boolean>(CFG_TLA_PDF_COMMENTS_SHADE, true);
     const commentColor = vscode.workspace.getConfiguration().get<number>(CFG_TLA_PDF_COMMENTS_SHADE_COLOR, 0.85);
     const numberLines = vscode.workspace.getConfiguration().get<boolean>(CFG_TLA_PDF_NUMBER_LINES, false);
     const noPcalShade = vscode.workspace.getConfiguration().get<boolean>(CFG_TLA_PDF_NO_PCAL_SHADE, false);
+    const specUri = vscode.Uri.file(tlaFilePath);
+    const styleFile = texStyleFileArg(
+        tlaFilePath,
+        vscode.workspace.getConfiguration(undefined, specUri).get<string>(CFG_TLA_PDF_STYLE_FILE, ''),
+        vscode.workspace.getWorkspaceFolder(specUri)?.uri.fsPath);
 
-    const options = buildTexOptions(tlaFilePath, shadeComments, commentColor, numberLines, noPcalShade, latexCommand);
+    const options = buildTexOptions(
+        tlaFilePath, shadeComments, commentColor, numberLines, noPcalShade, latexCommand, styleFile);
 
     return runTool(
         TlaTool.TEX,
