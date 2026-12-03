@@ -9,6 +9,7 @@
             "request": "launch",
             "runtimeExecutable": "${execPath}",
             "args": [
+                "${workspaceFolder}/tlatex_examples",
                 "--extensionDevelopmentPath=${workspaceFolder}"
             ],
             "outFiles": [
