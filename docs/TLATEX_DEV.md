@@ -40,8 +40,8 @@ Inside `tlaplus/`, `origin` is our fork and `upstream` is `tlaplus/tlaplus`.
    error without disabling that protection for other repositories. This is the
    reproducible environment, so every teammate and every agent session gets the
    same toolchain. The
-   host's `~/.claude` directory is bind-mounted into the container, so Claude
-   Code settings, memory, and history are shared and survive rebuilds.
+   host's `~/.claude` is not mounted (that setup broke on Windows and fresh
+   machines), so sign in to Claude Code once inside the container.
 
 2. **Verify prerequisites and set up the submodule:**
 
