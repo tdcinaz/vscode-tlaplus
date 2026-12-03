@@ -1,0 +1,7 @@
+# Typeset output is disposable (CLAUDE.md rule 8).
+*.tex
+*.dvi
+*.pdf
+*.log
+*.aux
+*.png

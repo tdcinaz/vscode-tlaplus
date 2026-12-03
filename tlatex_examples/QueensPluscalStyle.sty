@@ -1,0 +1,43 @@
+% Style template experiment: restyle the PlusCal algorithm of
+% QueensPluscalStyle.tla without touching the spec.  Typeset with
+%   bash scripts/tlatex-dev.sh typeset tlatex_examples/QueensPluscalStyle.tla
+% which passes "-style QueensPluscalStyle.sty -shade" and puts the stock
+% tlatex.sty on TEXINPUTS for the \RequirePackage{tlatex} below.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{QueensPluscalStyle}
+\RequirePackage{xcolor}
+\RequirePackage{tlatex}
+
+\definecolor{pcalbg}{HTML}{E8F0FB}   % background of the algorithm
+\definecolor{pcalkw}{HTML}{0057B8}   % PlusCal keywords
+
+% --- Background ------------------------------------------------------------
+% With -shade, comments and the PlusCal algorithm are both shaded through
+% \shadebox in the colour boxshade.  TLATeX turns \ifpcalshading on for the
+% algorithm's lines, so this copy of tlatex.sty's \shadebox picks its own
+% colour there and leaves ordinary comments grey.
+\renewcommand{\shadebox}[1]{{\setlength{\fboxsep}{\graymargin pt}%
+     \ifpcalshading\def\pcal@shade{pcalbg}\else\def\pcal@shade{boxshade}\fi
+     \savebox{\tempboxa}{#1}%
+     \settoheight{\templena}{\usebox{\tempboxa}}%
+     \settodepth{\templenb}{\usebox{\tempboxa}}%
+     \hspace*{-\fboxsep}\raisebox{0pt}[\templena][\templenb]%
+        {\colorbox{\pcal@shade}{\usebox{\tempboxa}}}\hspace*{-\fboxsep}}}
+
+% --- Keywords --------------------------------------------------------------
+% Each PlusCal keyword is printed by its own command \p@<keyword> (\p@while,
+% \p@mmalgorithm for --algorithm, ...), bold in tlatex.sty.  Wrap each one
+% in a colour.  Redefine single ones with \renewcommand for other changes,
+% e.g.  \renewcommand{\p@begin}{\textsf{begin }}
+\newcommand{\pcal@colorkw}[1]{%
+  \expandafter\let\csname pcal@orig@#1\expandafter\endcsname\csname p@#1\endcsname
+  \@namedef{p@#1}{\textcolor{pcalkw}{\@nameuse{pcal@orig@#1}}}}
+\@for\pcal@kw:=fair,algorithm,mmfair,mmalgorithm,assert,await,begin,end,%
+call,define,do,either,or,goto,if,then,else,elsif,macro,print,procedure,%
+process,return,skip,variable,variables,while,when,with\do
+  {\expandafter\pcal@colorkw\expandafter{\pcal@kw}}
+
+% Other hooks (see tlatex.sty): \ifcsyntax is on for the C-style syntax,
+% \ifpcalsymbols for every PlusCal line whether or not it is shaded, and
+% \p@semicolon, \p@lbrace, \p@rbrace, \p@barbar print ; { } and ||.
+% Labels such as "nxtQ:" are plain text and cannot be styled from here.
