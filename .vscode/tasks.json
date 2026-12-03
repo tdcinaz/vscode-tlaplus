@@ -17,6 +17,12 @@
             }
         },
         {
+            "label": "tlatex: prepare extension host",
+            "dependsOrder": "sequence",
+            "dependsOn": ["tlatex: dev (rebuild jar + install)", "npm: compile"],
+            "problemMatcher": []
+        },
+        {
             "label": "tlatex: dev (rebuild jar + install)",
             "type": "shell",
             "command": "bash scripts/tlatex-dev.sh dev",

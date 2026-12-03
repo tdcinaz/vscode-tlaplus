@@ -91,14 +91,16 @@ language server has compiled classes.
 
 ### End-to-end check inside the extension
 
-After `npm run tlatex:dev`:
-
-1. Start/keep the `npm: watch` build task running.
-2. Press **F5** to launch the Extension Development Host.
-3. Open a `.tla` file and run **TLA+: Export module to PDF** (or **… to LaTeX**).
-   The host runs your freshly built `tla2tex.TLA`.
-4. Reload the host (`Developer: Reload Window`) after each `tlatex:dev` to pick
-   up a new jar.
+1. Select the **Extension** launch configuration and press **F5**. Its prelaunch
+  task rebuilds and installs the local jar, then compiles the extension.
+2. The Extension Development Host opens `tlatex_examples/`. That folder sets
+  `tlaplus.pdf.styleFile` to `QueensPluscalStyle.sty`; the launch configuration
+  also puts the source-tree `tlatex.sty` on `TEXINPUTS`, matching the CLI helper.
+3. Open `QueensPluscalStyle.tla` and run **TLA+: Export module to PDF** (or
+  **… to LaTeX**). The host runs your freshly built `tla2tex.TLA`.
+4. After further Java changes, restart with **F5** to rebuild and reinstall.
+  Alternatively, run `npm run tlatex:dev` and reload the host
+  (`Developer: Reload Window`).
 
 > `npm run tlatex:dev` overwrites `tools/tla2tools.jar` with your local build.
 > Run `npm run tlatex:restore` to get the released jar back.

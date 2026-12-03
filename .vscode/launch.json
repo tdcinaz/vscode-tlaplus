@@ -15,7 +15,10 @@
             "outFiles": [
                 "${workspaceFolder}/out/**/*.js"
             ],
-            "preLaunchTask": "npm: compile"
+            "preLaunchTask": "tlatex: prepare extension host",
+            "env": {
+                "TEXINPUTS": ".:${workspaceFolder}/tlaplus/tlatools/org.lamport.tlatools/src/tla2tex:${env:TEXINPUTS}"
+            }
         },
         {
             "name": "Run Extension Tests",
